@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat App</title>
+</head>
+<body>
+  <h2>Chat App</h2>
+  <div id="status"></div>
+  <ul id="messages"></ul>
+  <input id="msgInput" autocomplete="off" />
+  <button id="sendBtn">Send</button>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io();
+
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("msgInput");
+    const btn = document.getElementById("sendBtn");
+    const status = document.getElementById("status");
+
+    const username = prompt("Enter your name:");
+    socket.emit("join", username);
+
+    status.textContent = `You are logged in as: ${username}`;
+
+    btn.onclick = () => {
+      if (input.value) {
+        socket.emit("chat:message", input.value);
+        input.value = "";
+      }
+    };
+
+    socket.on("chat:message", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `${data.sender}: ${data.text}`;
+      messages.appendChild(li);
+    });
+
+    socket.on("user:joined", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `${data.username} joined the chat`;
+      li.style.color = "green";
+      messages.appendChild(li);
+    });
+    socket.on("user:left", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `${data.username} left the chat`;
+      li.style.color = "red";
+      messages.appendChild(li);
+    });
+  </script>
+</body>
+</html>
